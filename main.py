@@ -37,4 +37,10 @@ mcp = create_mcp()
 
 
 if __name__ == "__main__":
-    mcp.run()
+    settings = get_settings()
+    mcp.run(
+        transport=settings.mcp_transport,
+        host=settings.mcp_host,
+        port=settings.mcp_port,
+        path=settings.mcp_path,
+    )

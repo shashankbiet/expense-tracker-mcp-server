@@ -13,9 +13,19 @@ FASTMCP_SERVER_BASE_URL=https://<public-server-domain>
 ENABLE_AUTH=true
 LOCAL_USER_ID=00000000-0000-0000-0000-000000000001
 CONFIRMATION_TTL_SECONDS=300
+MCP_TRANSPORT=http
+MCP_HOST=0.0.0.0
+MCP_PORT=8000
+MCP_PATH=/mcp
 ```
 
 `ENABLE_AUTH=false` can be used for local testing without OAuth. In that mode, tools use `LOCAL_USER_ID` (must be a UUID that exists in your Supabase auth users table).
+
+The direct server entry point uses Streamable HTTP by default and listens on
+`0.0.0.0:8000`. The MCP endpoint is `http://localhost:8000/mcp` locally or
+`https://<public-server-domain>/mcp` when deployed. Hosting platforms that provide
+a `PORT` environment variable are supported; `MCP_PORT` takes precedence when both
+are set. Set `MCP_TRANSPORT=stdio` only for a local stdio process.
 
 ## Development
 
@@ -28,8 +38,12 @@ uv run fastmcp dev inspector main.py
 Run the server directly:
 
 ```bash
-uv run fastmcp run main.py
+uv run python main.py
 ```
+
+Then connect an MCP client to the Streamable HTTP endpoint at
+`http://localhost:8000/mcp`. Keep `ENABLE_AUTH=true` for any public deployment and
+set `FASTMCP_SERVER_BASE_URL` to the public origin (without `/mcp`).
 
 Install the server in Claude Desktop:
 
@@ -48,7 +62,7 @@ podman build -t expense-tracker-mcp-server .
 Run (loads root `.env`):
 
 ```bash
-podman run --rm --env-file .env expense-tracker-mcp-server
+podman run --rm --env-file .env -p 8000:8000 expense-tracker-mcp-server
 ```
 
 Podman Compose:
@@ -56,6 +70,11 @@ Podman Compose:
 ```bash
 podman compose up --build
 ```
+
+For a remote deployment, route HTTPS traffic to the container's `MCP_PORT`, expose
+`/mcp`, and configure the public domain in `FASTMCP_SERVER_BASE_URL`. The container
+is designed as a single process because pending mutation confirmations are stored
+in memory.
 
 ## Implemented MCP tools
 

@@ -22,6 +22,32 @@ def _settings(
     )
 
 
+def test_remote_server_defaults() -> None:
+    settings = Settings(_env_file=None)
+
+    assert settings.mcp_transport == "http"
+    assert settings.mcp_host == "0.0.0.0"
+    assert settings.mcp_port == 8000
+    assert settings.mcp_path == "/mcp"
+
+
+def test_server_port_prefers_platform_port(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("PORT", "9000")
+
+    assert Settings(_env_file=None).mcp_port == 9000
+
+
+def test_server_port_prefers_mcp_port(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("PORT", "9000")
+    monkeypatch.setenv("MCP_PORT", "9001")
+
+    assert Settings(_env_file=None).mcp_port == 9001
+
+
 def test_require_user_id_returns_local_user_when_auth_disabled(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
