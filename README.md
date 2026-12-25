@@ -51,6 +51,16 @@ Install the server in Claude Desktop:
 uv run fastmcp install claude-desktop main.py
 ```
 
+## Supabase OAuth consent page
+
+The `consent` directory is a small Vite app for approving MCP OAuth requests.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project
+environment. Use the Supabase publishable or anon key, never the service-role key.
+Both `VITE_` variables are embedded in the public browser bundle at build time.
+
+For Vercel, use `consent` as the Root Directory, `npm run build` as the Build
+Command, and `dist` as the Output Directory.
+
 ## Podman
 
 Build:
